@@ -20,6 +20,7 @@
           <li><a href="#episodes">명작 에피소드</a></li>
           <li><a href="#movies">추천 극장판</a></li>
           <li><a href="#characters">등장인물</a></li>
+          <li><a href="#quiz" class="nav-highlight">탐정 퀴즈</a></li>
         </ul>
       </nav>
     </div>
@@ -34,7 +35,7 @@
       <p id="typing-quote" class="hero-subtitle"></p>
       <div class="hero-actions">
         <a href="#episodes" class="btn btn-primary">명작 사건 파일 열람</a>
-        <a href="#characters" class="btn btn-outline">주요 인물 프로파일</a>
+        <a href="#quiz" class="btn btn-outline">탐정 추리력 테스트</a>
       </div>
     </div>
   </section>
@@ -79,7 +80,6 @@
         <p class="section-desc">코난 팬들이 손꼽는 레전드 추리 및 핵심 스토리 에피소드입니다.</p>
       </div>
 
-      <!-- 카테고리 필터 버튼 -->
       <div class="filter-bar" role="tablist" aria-label="에피소드 분류">
         <button class="filter-btn active" data-filter="all">전체 보기</button>
         <button class="filter-btn" data-filter="black">검은 조직 핵심</button>
@@ -102,7 +102,7 @@
       </div>
     </section>
 
-    <!-- 등장인물 소개 섹션 -->
+    <!-- 등장인물 소개 섹션 (이미지 포함) -->
     <section id="characters" class="section container">
       <div class="section-header">
         <span class="section-label">CHARACTER DOSSIER</span>
@@ -111,6 +111,30 @@
       </div>
       <div id="character-grid" class="char-grid"></div>
     </section>
+
+    <!-- 탐정 퀴즈 미니게임 섹션 -->
+    <section id="quiz" class="section section-dark">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">DETECTIVE EXAM</span>
+          <h2>명탐정 코난 추리력 테스트</h2>
+          <p class="section-desc">당신은 몇 점짜리 탐정일까요? 5개의 문제를 풀고 탐정 등급을 확인해 보세요.</p>
+        </div>
+
+        <div class="quiz-box" id="quiz-box">
+          <div class="quiz-top">
+            <span id="quiz-progress" class="quiz-progress">QUESTION 1 / 5</span>
+            <span id="quiz-score-badge" class="quiz-score-badge">현재 점수: 0점</span>
+          </div>
+          <h3 id="quiz-question" class="quiz-question">문제를 불러오는 중...</h3>
+          <div id="quiz-options" class="quiz-options"></div>
+          <p id="quiz-feedback" class="quiz-feedback" aria-live="polite"></p>
+          <div class="quiz-actions">
+            <button id="quiz-next-btn" class="btn btn-primary" style="display: none;">다음 문제 &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- 등장인물 상세 모달 -->
@@ -118,9 +142,14 @@
     <div class="modal-backdrop" id="modal-backdrop"></div>
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-name">
       <button id="modal-close" class="modal-close" aria-label="닫기">&times;</button>
-      <span id="modal-role" class="modal-badge"></span>
-      <h3 id="modal-name"></h3>
-      <p id="modal-en" class="modal-en"></p>
+      <div class="modal-header-flex">
+        <img id="modal-img" src="" alt="" class="modal-avatar-img" />
+        <div>
+          <span id="modal-role" class="modal-badge"></span>
+          <h3 id="modal-name"></h3>
+          <p id="modal-en" class="modal-en"></p>
+        </div>
+      </div>
       <div class="modal-divider"></div>
       <p id="modal-desc" class="modal-desc"></p>
       <div class="modal-meta">
