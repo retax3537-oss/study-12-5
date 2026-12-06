@@ -72,131 +72,57 @@ const movies = [
   }
 ];
 
-// 캐릭터 상징 벡터 SVG 생성 도우미 (로컬 이미지 파일로 교체 가능)
-function createSvgAvatar(bgColor, symbolSvg) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240">
-    <defs>
-      <radialGradient id="g" cx="50%" cy="45%" r="60%">
-        <stop offset="0%" stop-color="${bgColor}" stop-opacity="0.65"/>
-        <stop offset="100%" stop-color="#070d1f" stop-opacity="1"/>
-      </radialGradient>
-    </defs>
-    <rect width="400" height="240" fill="url(#g)"/>
-    <circle cx="200" cy="120" r="78" fill="none" stroke="#38bdf8" stroke-opacity="0.25" stroke-width="1.5" stroke-dasharray="6 4"/>
-    ${symbolSvg}
-  </svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
-
-// 3. 등장인물 데이터 (image 속성에 './images/conan.png' 등 실제 경로를 넣으면 바로 적용됩니다)
+// 3. 등장인물 데이터 (이미지 파일 경로를 실제 파일로 변경하세요)
 const characters = [
   {
-    name: '에도가와 코난',
-    enName: 'EDOGAWA CONAN / KUDO SHINICHI',
-    role: '주인공 · 고교생 명탐정',
-    image: createSvgAvatar('#2563eb', `
-      <!-- 코난 안경 & 나비넥타이 심볼 -->
-      <rect x="132" y="88" width="54" height="34" rx="10" fill="none" stroke="#f8fafc" stroke-width="4"/>
-      <rect x="214" y="88" width="54" height="34" rx="10" fill="none" stroke="#f8fafc" stroke-width="4"/>
-      <line x1="186" y1="104" x2="214" y2="104" stroke="#f8fafc" stroke-width="4"/>
-      <polygon points="168,150 200,165 168,180" fill="#e11d48"/>
-      <polygon points="232,150 200,165 232,180" fill="#e11d48"/>
-      <circle cx="200" cy="165" r="7" fill="#be123c"/>
-    `),
-    shortDesc: 'APTX4869로 몸이 작아졌지만, 날카로운 추리력으로 사건을 해결하는 명탐정.',
-    fullDesc: '원래는 ‘일본 경찰의 구세주’로 불리던 천재 고등학생 탐정 쿠도 신이치. 검은 조직의 음모로 초등학생의 모습이 되었으나, 아가사 박사의 발명품(나비넥타이형 음성변조기, 마취총 손목시계 등)을 활용해 수많은 난제를 해결한다.',
-    keyword: '추리력, 축구 실력, 나비넥타이 음성변조기',
-    quote: '“진실은 언제나 단 하나!”'
+    name: 'его가와 코난',
+    enName: 'EDOGAWA CONAN',
+    role: '주인공 · 명탐정',
+    image: 'images/conan.jpg', // 실제 이미지 경로
+    shortDesc: '작아진 몸, 그대로인 두뇌.',
+    fullDesc: '쿠도 신이치가 APTX4869를 먹고 초등학생이 된 모습. 정체를 숨기고 유명한 사건들을 해결하며 검은 조직의 단서를 찾는다.',
+    keyword: '진실은 언제나 단 하나!',
+    quote: '몸은 작아졌어도 두뇌는 그대로!'
   },
   {
     name: '하이바라 아이',
-    enName: 'HAIBARA AI / MIYANO SHIHO',
-    role: '전 검은 조직 과학자',
-    image: createSvgAvatar('#7c3aed', `
-      <!-- APTX4869 캡슐 심볼 -->
-      <g transform="rotate(-28 200 120)">
-        <rect x="145" y="100" width="55" height="40" rx="20" fill="#e11d48"/>
-        <rect x="195" y="100" width="60" height="40" rx="20" fill="#f8fafc"/>
-        <text x="200" y="125" font-family="monospace" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="middle">APTX 4869</text>
-      </g>
-    `),
-    shortDesc: 'APTX4869의 개발자이자 코난의 가장 든든한 조력자.',
-    fullDesc: '검은 조직에서 ‘셰리’라는 코드네임으로 활동하던 천재 과학자. 언니의 죽음 이후 조직을 탈출하기 위해 스스로 약을 복용하고 작아졌다. 냉철한 분석력과 과학 지식으로 코난을 돕는다.',
-    keyword: 'APTX4869, 냉철한 직감, 해독제 연구',
-    quote: '“사람은 누구나 거스를 수 없는 시간의 흐름 속에서 살아가는 거야.”'
+    enName: 'HAIBARA AI',
+    role: '과학자 · 조력자',
+    image: 'images/haibara.jpg', // 실제 이미지 경로
+    shortDesc: 'APTX4869의 개발자.',
+    fullDesc: '검은 조직의 코드네임 셰리. 언니의 죽음 이후 조직을 배신하고 약을 먹고 탈출, 코난의 가장 든든한 동료가 된다.',
+    keyword: '조직의 배신자',
+    quote: '사람은 누구나 거스를 수 없는 시간의 흐름 속에서 살아가는 거야.'
   },
   {
-    name: '괴도 키드 (쿠로바 카이토)',
-    enName: 'KAITO KID / KUROBA KAITO',
-    role: '월하의 마술사',
-    image: createSvgAvatar('#0284c7', `
-      <!-- 실크햇 & 모노클(외알안경) 심볼 -->
-      <rect x="172" y="66" width="56" height="46" rx="4" fill="#f8fafc"/>
-      <rect x="172" y="98" width="56" height="8" fill="#2563eb"/>
-      <ellipse cx="200" cy="112" rx="48" ry="8" fill="#f8fafc"/>
-      <circle cx="216" cy="146" r="16" fill="none" stroke="#38bdf8" stroke-width="3"/>
-      <path d="M232 146 Q244 166 234 182" fill="none" stroke="#38bdf8" stroke-width="2"/>
-    `),
-    shortDesc: '화려한 마술과 변장으로 보석을 훔치는 코난의 숙명적 라이벌.',
-    fullDesc: '아버지의 죽음에 얽힌 진실을 파헤치기 위해 2대 괴도 키드가 된 천재 마술사. 완벽한 변장술과 성대모사, 행글라이더를 이용한 공중 탈출로 경찰을 농락하며 코난과 팽팽한 두뇌 싸움을 펼친다.',
-    keyword: '포커페이스, 변장술, 빅 주얼',
-    quote: '“괴도는 창의적인 예술가, 탐정은 그 뒤를 쫓는 비평가에 불과하지.”'
+    name: '괴도 키드',
+    enName: 'KAITO KID',
+    role: '괴도 · 라이벌',
+    image: 'images/kid.jpg', // 실제 이미지 경로
+    shortDesc: '월하의 마술사.',
+    fullDesc: '쿠도 신이치와 닮은 외모의 대도. 화려한 마술과 변장으로 보석을 훔치며, 코난과 팽팽한 두뇌 싸움을 벌인다.',
+    keyword: '포커페이스',
+    quote: '레이디 앤 젠틀맨! 쇼 타임!'
   },
   {
     name: '아카이 슈이치',
-    enName: 'AKAI SHUICHI / RYE',
+    enName: 'AKAI SHUICHI',
     role: 'FBI 수사관',
-    image: createSvgAvatar('#be123c', `
-      <!-- 저격 스코프 크로스헤어 심볼 -->
-      <circle cx="200" cy="120" r="46" fill="none" stroke="#f43f5e" stroke-width="3"/>
-      <circle cx="200" cy="120" r="22" fill="none" stroke="#f43f5e" stroke-width="1.5"/>
-      <line x1="140" y1="120" x2="260" y2="120" stroke="#f43f5e" stroke-width="2"/>
-      <line x1="200" y1="60" x2="200" y2="180" stroke="#f43f5e" stroke-width="2"/>
-      <circle cx="200" cy="120" r="4" fill="#fff"/>
-    `),
-    shortDesc: '검은 조직이 가장 두려워하는 ‘실버 불릿(은탄환)’.',
-    fullDesc: '과거 ‘라이’라는 코드네임으로 검은 조직에 잠입했던 FBI 최고의 수사관이자 저격수. 냉정한 판단력과 700야드 밖의 표적을 정확히 맞히는 초인적인 사격 실력을 지녔다.',
-    keyword: '실버 불릿, 저격 실력, FBI 에이스',
-    quote: '“두려워할 필요는 없어. 이 탄환은 반드시 심장을 꿰뚫을 테니까.”'
+    image: 'images/akai.jpg', // 실제 이미지 경로
+    shortDesc: '은탄환(Silver Bullet).',
+    fullDesc: '검은 조직이 가장 두려워하는 FBI의 에이스 요원. 뛰어난 저격 실력과 냉철한 판단력을 지녔다.',
+    keyword: '실버 불릿',
+    quote: '두려워할 필요는 없어. 이 탄환은 반드시 심장을 꿰뚫을 테니까.'
   }
 ];
 
-// 4. 명탐정 코난 추리 퀴즈 데이터
-const quizData = [
-  {
-    question: 'Q1. 쿠도 신이치가 검은 조직에게 강제로 복용당해 초등학생이 된 독약의 이름은 무엇일까요?',
-    options: ['APTX4869', 'SILVER-1412', 'SHERRY-007', 'BLACK-999'],
-    answer: 0,
-    explanation: '정답은 APTX4869(아포톡신 4869)입니다. 하이바라 아이(미야노 시호)가 개발했습니다.'
-  },
-  {
-    question: 'Q2. 괴도 키드를 상징하는 국제 범죄자 번호(코드 번호)는 무엇일까요?',
-    options: ['괴도 0504호', '괴도 1412호', '괴도 4869호', '괴도 221B호'],
-    answer: 1,
-    explanation: '정답은 1412호! 쿠도 유사쿠가 1412를 흘려 쓴 것을 기자가 KID로 읽으면서 괴도 키드가 되었습니다.'
-  },
-  {
-    question: 'Q3. 코난이 모리 코고로를 잠재울 때 사용하는 아가사 박사의 발명품은 무엇일까요?',
-    options: ['킥력 증강 슈즈', '터보 엔진 스케이트보드', '마취총 손목시계', '범인 추적 안경'],
-    answer: 2,
-    explanation: '정답은 마취총 손목시계! 조준경을 세워 마취침을 발사하고 나비넥타이 음성변조기로 추리를 대신합니다.'
-  },
-  {
-    question: 'Q4. 검은 조직에서 아카이 슈이치가 잠입 수사관으로 활동하던 시절의 코드네임은?',
-    options: ['버본 (Bourbon)', '라이 (Rye)', '진 (Gin)', '스카치 (Scotch)'],
-    answer: 1,
-    explanation: '정답은 라이(Rye)! 버본은 아무로 토오루(후루야 레이)의 코드네임입니다.'
-  },
-  {
-    question: 'Q5. 쿠도 신이치가 가장 존경하는 소설 속 명탐정 셜록 홈즈의 하숙집 주소는?',
-    options: ['베이커가 221B번지', '옥스퍼드가 101A번지', '트라팔가 광장 7번지', '빅벤 타워 12층'],
-    answer: 0,
-    explanation: '정답은 런던 베이커가 221B번지! 극장판 6기 <베이커가의 망령>의 핵심 무대이기도 합니다.'
-  }
-];
+// 4. 유틸리티 함수: 이미지 자리 표시자 생성 (실제 이미지 로드 실패 시 대체용)
+function getPlaceholder(text) {
+  return `<div class="card-img-placeholder">🕵️‍♂️</div>`;
+}
 
 // 타이핑 효과
-const quoteText = '어둠 속에 숨겨진 단서를 찾아, 검은 조직의 그림자와 미스터리의 진실을 파헤치는 추리 아카이브';
+const quoteText = '어둠 속에 숨겨진 진실을 찾아, 단 하나의 사건도 놓치지 않는 명탐정의 아카이브.';
 const typingTarget = document.getElementById('typing-quote');
 let charIndex = 0;
 
@@ -204,7 +130,7 @@ function typeWriter() {
   if (charIndex < quoteText.length) {
     typingTarget.textContent += quoteText.charAt(charIndex);
     charIndex++;
-    setTimeout(typeWriter, 38);
+    setTimeout(typeWriter, 45);
   }
 }
 
@@ -217,6 +143,8 @@ function renderEpisodes(filter = 'all') {
 
   episodeGrid.innerHTML = filtered.map(ep => `
     <article class="card">
+      <!-- 이미지 자리 추가 -->
+      ${getPlaceholder()}
       <div>
         <span class="card-tag">${ep.badge}</span>
         <h3>${ep.title}</h3>
@@ -227,6 +155,7 @@ function renderEpisodes(filter = 'all') {
   `).join('');
 }
 
+// 필터 버튼 이벤트
 document.querySelectorAll('.filter-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -240,6 +169,8 @@ const movieGrid = document.getElementById('movie-grid');
 function renderMovies() {
   movieGrid.innerHTML = movies.map(movie => `
     <article class="card">
+      <!-- 이미지 자리 추가 -->
+      ${getPlaceholder()}
       <div>
         <span class="card-tag crimson">${movie.year}</span>
         <h3>${movie.title}</h3>
@@ -257,17 +188,10 @@ const modal = document.getElementById('char-modal');
 function renderCharacters() {
   characterGrid.innerHTML = characters.map((char, idx) => `
     <div class="char-card" data-index="${idx}" tabindex="0" role="button" aria-label="${char.name} 상세 보기">
-      <div class="char-img-wrap">
-        <img src="${char.image}" alt="${char.name} 일러스트" class="char-img" />
-      </div>
-      <div class="char-body">
-        <div>
-          <span class="char-role">${char.role}</span>
-          <h3>${char.name}</h3>
-          <p>${char.shortDesc}</p>
-        </div>
-        <span class="char-more">프로파일 상세 보기 &rarr;</span>
-      </div>
+      <div class="char-img-placeholder">🕵️‍♀️</div> <!-- 임시 아이콘, 실제 이미지로 교체 예정 -->
+      <span class="char-role">${char.role}</span>
+      <h3>${char.name}</h3>
+      <span class="char-more">프로파일 보기</span>
     </div>
   `).join('');
 
@@ -284,9 +208,11 @@ function renderCharacters() {
 
 function openModal(index) {
   const char = characters[index];
-  const modalImg = document.getElementById('modal-img');
-  modalImg.src = char.image;
-  modalImg.alt = `${char.name} 프로필 이미지`;
+  
+  // 실제 이미지가 있다면 img 태그를 생성하고, 없다면 플레이스홀더를 유지
+  const imgBox = document.querySelector('.modal-char-img');
+  imgBox.src = char.image;
+  imgBox.alt = `${char.name} 프로필 이미지`;
 
   document.getElementById('modal-role').textContent = char.role;
   document.getElementById('modal-name').textContent = char.name;
@@ -309,96 +235,8 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
 });
 
-// 퀴즈 미니게임 로직
-let currentQuizIdx = 0;
-let quizScore = 0;
-
-function loadQuiz() {
-  const quizBox = document.getElementById('quiz-box');
-  if (currentQuizIdx >= quizData.length) {
-    renderQuizResult(quizBox);
-    return;
-  }
-
-  const current = quizData[currentQuizIdx];
-  quizBox.innerHTML = `
-    <div class="quiz-top">
-      <span class="quiz-progress">QUESTION ${currentQuizIdx + 1} / ${quizData.length}</span>
-      <span class="quiz-score-badge">현재 점수: ${quizScore}점</span>
-    </div>
-    <h3 class="quiz-question">${current.question}</h3>
-    <div class="quiz-options">
-      ${current.options.map((opt, idx) => `
-        <button class="quiz-option-btn" data-opt="${idx}">${idx + 1}. ${opt}</button>
-      `).join('')}
-    </div>
-    <p id="quiz-feedback" class="quiz-feedback" aria-live="polite"></p>
-    <div class="quiz-actions">
-      <button id="quiz-next-btn" class="btn btn-primary" style="display: none;">
-        ${currentQuizIdx === quizData.length - 1 ? '최종 등급 확인하기' : '다음 문제 →'}
-      </button>
-    </div>
-  `;
-
-  const optionBtns = quizBox.querySelectorAll('.quiz-option-btn');
-  const feedbackEl = document.getElementById('quiz-feedback');
-  const nextBtn = document.getElementById('quiz-next-btn');
-
-  optionBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const selected = Number(btn.dataset.opt);
-      optionBtns.forEach(b => (b.disabled = true));
-
-      if (selected === current.answer) {
-        btn.classList.add('correct');
-        quizScore += 20;
-        feedbackEl.textContent = `⭕ 정답입니다! ${current.explanation}`;
-      } else {
-        btn.classList.add('wrong');
-        optionBtns[current.answer].classList.add('correct');
-        feedbackEl.textContent = `❌ 아쉽네요! ${current.explanation}`;
-      }
-      nextBtn.style.display = 'inline-block';
-    });
-  });
-
-  nextBtn.addEventListener('click', () => {
-    currentQuizIdx++;
-    loadQuiz();
-  });
-}
-
-function renderQuizResult(container) {
-  let rankTitle = '소년 탐정단 견습생';
-  let rankDesc = '아직 사건 현장이 낯설지만 잠재력이 넘치는 초보 탐정입니다!';
-
-  if (quizScore === 100) {
-    rankTitle = '🏆 헤이세이·레이와의 홈즈 (특급 명탐정)';
-    rankDesc = '완벽합니다! 검은 조직의 암호까지 단숨에 풀어낼 최고의 추리력을 지니셨네요.';
-  } else if (quizScore >= 60) {
-    rankTitle = '🔍 명탐정 코난 공인 파트너';
-    rankDesc = '훌륭한 추리력입니다! 코난과 함께 난제를 해결할 자격이 충분합니다.';
-  }
-
-  container.innerHTML = `
-    <div class="quiz-result">
-      <span class="result-rank">${rankTitle}</span>
-      <h3>최종 점수: ${quizScore}점 / 100점</h3>
-      <p>${rankDesc}</p>
-      <button id="quiz-restart-btn" class="btn btn-primary">다시 도전하기</button>
-    </div>
-  `;
-
-  document.getElementById('quiz-restart-btn').addEventListener('click', () => {
-    currentQuizIdx = 0;
-    quizScore = 0;
-    loadQuiz();
-  });
-}
-
 // 초기 실행
 typeWriter();
 renderEpisodes();
 renderMovies();
 renderCharacters();
-loadQuiz();
