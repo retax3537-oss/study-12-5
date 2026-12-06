@@ -3,135 +3,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CASE CLOSED | 명탐정 코난 아카이브</title>
+  <title>CASE CLOSED | 명탐정 코난 시네마틱 아카이브</title>
   <link rel="stylesheet" href="style.css" />
+  <!-- Pretendard 폰트 로드 -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 </head>
 <body>
   <!-- 상단 네비게이션 -->
   <header class="navbar">
     <div class="nav-inner">
       <a href="#hero" class="logo">
-        <span class="logo-badge">CASE CLOSED</span>
-        <span>DETECTIVE CONAN</span>
+        <span class="logo-icon">🔍</span>
+        CASE CLOSED
       </a>
       <nav aria-label="주요 메뉴">
         <ul class="nav-links">
-          <li><a href="#about">작품 소개</a></li>
-          <li><a href="#episodes">명작 에피소드</a></li>
-          <li><a href="#movies">추천 극장판</a></li>
-          <li><a href="#characters">등장인물</a></li>
-          <li><a href="#quiz" class="nav-highlight">탐정 퀴즈</a></li>
+          <li><a href="#about">FILE</a></li>
+          <li><a href="#episodes">EPISODES</a></li>
+          <li><a href="#movies">MOVIES</a></li>
+          <li><a href="#characters">FILES</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <!-- 히어로 섹션 -->
+  <!-- 히어로 섹션 (시네마틱 배경 이미지 적용) -->
   <section id="hero" class="hero">
+    <div class="hero-bg-image"></div>
     <div class="hero-overlay"></div>
     <div class="container hero-content">
-      <p class="case-tag">FILE NO. 0504 // TRUTH IS ALWAYS ONE</p>
+      <p class="case-tag">TRUTH IS ALWAYS ONE</p>
       <h1 class="hero-title">진실은 언제나 단 하나!</h1>
       <p id="typing-quote" class="hero-subtitle"></p>
-      <div class="hero-actions">
-        <a href="#episodes" class="btn btn-primary">명작 사건 파일 열람</a>
-        <a href="#quiz" class="btn btn-outline">탐정 추리력 테스트</a>
-      </div>
+      <a href="#episodes" class="btn btn-primary">사건 파일 열람</a>
     </div>
   </section>
 
   <main>
     <!-- 작품 소개 섹션 -->
     <section id="about" class="section container">
-      <div class="section-header">
-        <span class="section-label">CASE OVERVIEW</span>
+      <div class="section-header text-center">
+        <span class="section-label">OVERVIEW</span>
         <h2>작품 소개</h2>
       </div>
-      <div class="about-card">
-        <div class="about-text">
-          <h3>몸은 작아졌어도 두뇌는 그대로!</h3>
-          <p>
-            검은 조직의 수상한 거래 현장을 목격하다 의문의 독약 <strong>APTX4869</strong>를 먹고 초등학생의 몸이 되어버린 천재 고등학생 탐정 <strong>쿠도 신이치</strong>. 
-            그는 <strong>‘에도가와 코난’</strong>이라는 이름으로 정체를 숨긴 채, 아가사 박사의 발명품과 날카로운 추리력으로 수많은 난제와 검은 조직의 실체에 맞서 싸웁니다.
-          </p>
+      <div class="about-grid">
+        <div class="about-img-box">
+          <!-- 여기에 코난 메인 이미지 삽입 (예: images/main_visual.jpg) -->
+          <div class="placeholder-img">🕵️‍♂️</div>
         </div>
-        <div class="about-stats">
-          <div class="stat-box">
-            <span class="stat-num">1996~</span>
-            <span class="stat-desc">TV 애니메이션 방영</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-num">APTX</span>
-            <span class="stat-desc">4869 코드네임</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-num">100%</span>
-            <span class="stat-desc">치밀한 미스터리 추리</span>
+        <div class="about-text">
+          <p class="lead">
+            검은 조직의 음모로 어린아이가 되어버린 천재 고등정 탐정 쿠도 신이치.
+            그는 '에도가와 코난'이라는 이름으로 정체를 숨기고, 주변의 사건들을 해결하며 조직의 실체를 쫓는다.
+          </p>
+          <div class="about-icons">
+            <div class="icon-item"><span>📺</span> 1996~ 방영 중</div>
+            <div class="icon-item"><span>💊</span> APTX4869</div>
+            <div class="icon-item"><span>🧠</span> 레전드 추리물</div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- 명작 에피소드 섹션 -->
-    <section id="episodes" class="section container">
-      <div class="section-header">
-        <span class="section-label">RECOMMENDED EPISODES</span>
-        <h2>꼭 봐야 할 명작 에피소드</h2>
-        <p class="section-desc">코난 팬들이 손꼽는 레전드 추리 및 핵심 스토리 에피소드입니다.</p>
-      </div>
+    <section id="episodes" class="section section-dark">
+      <div class="container">
+        <div class="section-header text-center">
+          <span class="section-label">RECOMMENDED EPISODES</span>
+          <h2>필수 시청 에피소드</h2>
+        </div>
 
-      <div class="filter-bar" role="tablist" aria-label="에피소드 분류">
-        <button class="filter-btn active" data-filter="all">전체 보기</button>
-        <button class="filter-btn" data-filter="black">검은 조직 핵심</button>
-        <button class="filter-btn" data-filter="mystery">레전드 추리/스릴</button>
-        <button class="filter-btn" data-filter="kid">괴도 키드 특집</button>
-      </div>
+        <div class="filter-bar" role="tablist">
+          <button class="filter-btn active" data-filter="all">전체</button>
+          <button class="filter-btn" data-filter="black">검은 조직</button>
+          <button class="filter-btn" data-filter="mystery">레전드 추리</button>
+          <button class="filter-btn" data-filter="kid">괴도 키드</button>
+        </div>
 
-      <div id="episode-grid" class="card-grid"></div>
+        <div id="episode-grid" class="card-grid">
+          <!-- 자바스크립트가 카드를 여기에 렌더링합니다 -->
+        </div>
+      </div>
     </section>
 
     <!-- 추천 극장판 섹션 -->
-    <section id="movies" class="section section-dark">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-label">THEATRICAL EDITION</span>
-          <h2>강력 추천 극장판 BEST</h2>
-          <p class="section-desc">압도적인 스케일과 서스펜스로 완성된 극장판 입문·필수 추천작입니다.</p>
-        </div>
-        <div id="movie-grid" class="card-grid"></div>
+    <section id="movies" class="section container">
+      <div class="section-header text-center">
+        <span class="section-label">THEATRICAL EDITION</span>
+        <h2>강력 추천 극장판 BEST</h2>
+      </div>
+      <div id="movie-grid" class="card-grid-movie">
+        <!-- 자바스크립트가 카드를 여기에 렌더링합니다 -->
       </div>
     </section>
 
-    <!-- 등장인물 소개 섹션 (이미지 포함) -->
-    <section id="characters" class="section container">
-      <div class="section-header">
-        <span class="section-label">CHARACTER DOSSIER</span>
-        <h2>주요 등장인물 프로파일</h2>
-        <p class="section-desc">카드를 클릭하면 각 인물의 상세 정보와 핵심 도구를 확인할 수 있습니다.</p>
-      </div>
-      <div id="character-grid" class="char-grid"></div>
-    </section>
-
-    <!-- 탐정 퀴즈 미니게임 섹션 -->
-    <section id="quiz" class="section section-dark">
+    <!-- 등장인물 섹션 -->
+    <section id="characters" class="section section-dark">
       <div class="container">
-        <div class="section-header">
-          <span class="section-label">DETECTIVE EXAM</span>
-          <h2>명탐정 코난 추리력 테스트</h2>
-          <p class="section-desc">당신은 몇 점짜리 탐정일까요? 5개의 문제를 풀고 탐정 등급을 확인해 보세요.</p>
+        <div class="section-header text-center">
+          <span class="section-label">CHARACTER DOSSIER</span>
+          <h2>주요 등장인물</h2>
         </div>
-
-        <div class="quiz-box" id="quiz-box">
-          <div class="quiz-top">
-            <span id="quiz-progress" class="quiz-progress">QUESTION 1 / 5</span>
-            <span id="quiz-score-badge" class="quiz-score-badge">현재 점수: 0점</span>
-          </div>
-          <h3 id="quiz-question" class="quiz-question">문제를 불러오는 중...</h3>
-          <div id="quiz-options" class="quiz-options"></div>
-          <p id="quiz-feedback" class="quiz-feedback" aria-live="polite"></p>
-          <div class="quiz-actions">
-            <button id="quiz-next-btn" class="btn btn-primary" style="display: none;">다음 문제 &rarr;</button>
-          </div>
+        <div id="character-grid" class="char-grid">
+          <!-- 자바스크립트가 카드를 여기에 렌더링합니다 -->
         </div>
       </div>
     </section>
@@ -140,29 +114,25 @@
   <!-- 등장인물 상세 모달 -->
   <div id="char-modal" class="modal" aria-hidden="true">
     <div class="modal-backdrop" id="modal-backdrop"></div>
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-name">
-      <button id="modal-close" class="modal-close" aria-label="닫기">&times;</button>
-      <div class="modal-header-flex">
-        <img id="modal-img" src="" alt="" class="modal-avatar-img" />
-        <div>
+    <div class="modal-dialog" role="dialog">
+      <button id="modal-close" class="modal-close">&times;</button>
+      <div class="modal-content-flex">
+        <img id="modal-img" src="" alt="" class="modal-char-img" />
+        <div class="modal-details">
           <span id="modal-role" class="modal-badge"></span>
           <h3 id="modal-name"></h3>
           <p id="modal-en" class="modal-en"></p>
+          <div class="modal-divider"></div>
+          <p id="modal-desc" class="modal-desc"></p>
+          <p class="modal-quote"><strong id="modal-keyword"></strong> <br><em id="modal-quote"></em></p>
         </div>
-      </div>
-      <div class="modal-divider"></div>
-      <p id="modal-desc" class="modal-desc"></p>
-      <div class="modal-meta">
-        <div><strong>핵심 키워드:</strong> <span id="modal-keyword"></span></div>
-        <div><strong>명대사:</strong> <em id="modal-quote"></em></div>
       </div>
     </div>
   </div>
 
-  <!-- 푸터 -->
   <footer class="footer">
     <div class="container">
-      <p>CASE CLOSED ARCHIVE &copy; 2026. Designed for Detective Conan Fans.</p>
+      <p>CASE CLOSED ARCHIVE &copy; 2026. All cases solved.</p>
     </div>
   </footer>
 
