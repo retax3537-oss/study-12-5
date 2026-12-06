@@ -110,7 +110,7 @@ const characters = [
     role: 'FBI 수사관',
     image: 'images/akai.jpg', // 실제 이미지 경로
     shortDesc: '은탄환(Silver Bullet).',
-    fullDesc: '검은 조직이 가장 두려워하는 FBI의 에이스 요원. 뛰어난 저격 실력과 냉철한 판단력을 지녔다.',
+    fullDesc: '검은 조직이 가장 두려워하는 FBI의 에이스 요원. 뛰어난 저격 실력과 냉철한 판단력을 가지고있다.',
     keyword: '실버 불릿',
     quote: '두려워할 필요는 없어. 이 탄환은 반드시 심장을 꿰뚫을 테니까.'
   }
