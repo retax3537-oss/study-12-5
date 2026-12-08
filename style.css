@@ -1,10 +1,10 @@
 :root {
-  --bg-deep: #02050a; /* 더 깊은 딥다크 배경 */
+  --bg-deep: #02050a; /* 더 깊은 다크 배경 */
   --bg-card: rgba(20, 30, 58, 0.6); /* 글래스모피즘 카드 배경 */
   --border-light: rgba(100, 160, 220, 0.2); /* 은은한 테두리 */
   --accent-blue: #4da6ff; /* 더 밝은 블루 */
   --accent-cyan: #58d1f5;
-  --accent-crimson: #ff3366; /* 더 쨍한 크림슨 */
+  --accent-crimson: #ff3366; /* 더 쩅한 크림슨 */
   --text-main: #e0e7ff;
   --text-sub: #94a3b8;
   
