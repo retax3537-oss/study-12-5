@@ -1,134 +1,233 @@
-:root {
-  --bg-deep: #02050a; /* 더 깊은 다크 배경 */
-  --bg-card: rgba(20, 30, 58, 0.6); /* 글래스모피즘 카드 배경 */
-  --border-light: rgba(100, 160, 220, 0.2); /* 은은한 테두리 */
-  --accent-blue: #4da6ff; /* 더 밝은 블루 */
-  --accent-cyan: #58d1f5;
-  --accent-crimson: #ff3366; /* 더 쩅한 크림슨 */
-  --text-main: #e0e7ff;
-  --text-sub: #94a3b8;
-  
-  /* 세련된 폰트 스택 */
-  --font-main: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
-  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
-}
+/* 즐겨찾기 / 시청 체크리스트 — script.js 뒤에 불러오세요 */
+(() => {
+  'use strict';
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; background-color: var(--bg-deep); color: var(--text-main); }
+  const STORAGE_KEY = 'conan-archive-mylist-v1';
+  const GRIDS = [
+    { id: 'episode-grid', label: '에피소드', canSee: true },
+    { id: 'movie-grid', label: '극장판', canSee: true },
+    { id: 'character-grid', label: '등장인물', canSee: false },
+  ];
 
-body { font-family: var(--font-main); line-height: 1.6; overflow-x: hidden; }
+  const registry = new Map(); // key -> { gridId, label, title, el }
+  let state = load();
+  let activeTab = 'fav';
 
-.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  /* ---------- 저장 ---------- */
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      return {
+        fav: Array.isArray(s && s.fav) ? s.fav : [],
+        seen: Array.isArray(s && s.seen) ? s.seen : [],
+      };
+    } catch (e) {
+      return { fav: [], seen: [] };
+    }
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* 무시 */ }
+  }
 
-/* 네비게이션 리뉴얼 */
-.navbar { position: fixed; top: 0; width: 100%; z-index: 100; background: rgba(2, 5, 10, 0.8); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-light); }
-.nav-inner { max-width: 1200px; margin: 0 auto; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; }
-.logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; font-weight: 900; font-size: 1.2rem; letter-spacing: -0.02em; }
-.logo-icon { font-size: 1.4rem; }
-.nav-links { display: flex; list-style: none; gap: 32px; }
-.nav-links a { text-decoration: none; color: var(--text-sub); font-family: var(--font-mono); font-size: 0.9rem; font-weight: 500; transition: all 0.3s ease; position: relative; }
-.nav-links a::after { content: ''; position: absolute; left: 0; bottom: -6px; width: 0; height: 2px; background: var(--accent-blue); transition: width 0.3s; }
-.nav-links a:hover { color: var(--accent-blue); }
-.nav-links a:hover::after { width: 100%; }
+  function toggle(list, key) {
+    const i = state[list].indexOf(key);
+    if (i === -1) state[list].push(key);
+    else state[list].splice(i, 1);
+    save();
+    refresh();
+  }
 
-/* 시네마틱 히어로 섹션 리뉴얼 */
-.hero { position: relative; min-height: 90vh; display: flex; align-items: center; justify-content: center; color: #fff; overflow: hidden; padding-top: 80px; /* 네브바 공간 */ }
+  /* ---------- 카드 꾸미기 ---------- */
+  function titleOf(card) {
+    const h = card.querySelector('h1,h2,h3,h4,h5,h6,[class*="title"],[class*="name"]');
+    const t = (h ? h.textContent : card.textContent).trim().replace(/\s+/g, ' ');
+    return t.slice(0, 60);
+  }
 
-.hero-bg-image { position: absolute; inset: -10px; /* 블러 효과 번짐 방지 */ background-image: url('images/hero_bg.jpg'); /* 여기에 실제 배경 이미지 경로 입력 */ background-size: cover; background-position: center; filter: blur(5px) brightness(0.4); transform: scale(1.05); z-index: 1; }
+  function makeBtn(kind, key, title) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'fv-btn fv-' + kind;
+    b.textContent = kind === 'fav' ? '★' : '✓';
+    b.dataset.key = key;
+    b.dataset.title = title;
+    b.addEventListener('click', (e) => {
+      e.stopPropagation(); // 카드 클릭(모달 열기 등)과 분리
+      toggle(kind, key);
+    });
+    return b;
+  }
 
-/* 배경 이미지가 없을 경우를 대비한 기본 패턴 (제거 가능) */
-.hero-bg-image::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at center, transparent 0%, var(--bg-deep) 100%), repeating-linear-gradient(45deg, rgba(77, 166, 255, 0.05) 0px, rgba(77, 166, 255, 0.05) 2px, transparent 2px, transparent 6px); z-index: -1; }
+  function decorate(cfg) {
+    const grid = document.getElementById(cfg.id);
+    if (!grid) return;
+    Array.from(grid.children).forEach((card) => {
+      if (card.classList.contains('fv-card')) return;
+      const title = titleOf(card);
+      if (!title) return;
+      const key = cfg.id + ':' + title;
+      registry.set(key, { gridId: cfg.id, label: cfg.label, title, el: card });
+      card.classList.add('fv-card');
+      const box = document.createElement('div');
+      box.className = 'fv-actions';
+      box.appendChild(makeBtn('fav', key, title));
+      if (cfg.canSee) box.appendChild(makeBtn('seen', key, title));
+      card.appendChild(box);
+    });
+    refresh();
+  }
 
-.hero-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(2, 5, 10, 0.4) 0%, var(--bg-deep) 100%); z-index: 1; }
+  function refresh() {
+    document.querySelectorAll('.fv-btn').forEach((b) => {
+      const kind = b.classList.contains('fv-fav') ? 'fav' : 'seen';
+      const on = state[kind].includes(b.dataset.key);
+      b.setAttribute('aria-pressed', on);
+      const t = b.dataset.title;
+      b.setAttribute(
+        'aria-label',
+        kind === 'fav'
+          ? (on ? t + ' 즐겨찾기 해제' : t + ' 즐겨찾기에 추가')
+          : (on ? t + ' 시청 완료 취소' : t + ' 시청 완료로 표시')
+      );
+      b.title = b.getAttribute('aria-label');
+    });
+    registry.forEach((v, key) => {
+      if (v.el) v.el.classList.toggle('is-seen', state.seen.includes(key));
+    });
+    renderPanel();
+  }
 
-.hero-content { position: relative; z-index: 2; text-align: center; max-width: 800px; }
-.case-tag { font-family: var(--font-mono); color: var(--accent-cyan); font-size: 0.9rem; letter-spacing: 0.2em; margin-bottom: 16px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
-.hero-title { font-size: 4rem; font-weight: 900; line-height: 1.1; margin-bottom: 24px; background: linear-gradient(180deg, #ffffff 0%, #a3cfff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 10px rgba(77,166,255,0.3)); }
-.hero-subtitle { font-size: 1.2rem; color: #cbd5e1; margin-bottom: 40px; min-height: 3.6em; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+  /* ---------- 패널 ---------- */
+  const fab = document.createElement('button');
+  fab.type = 'button';
+  fab.className = 'fv-fab';
+  fab.setAttribute('aria-haspopup', 'dialog');
+  fab.innerHTML = '<span>내 목록</span><span class="fv-count">0</span>';
 
-.btn { display: inline-block; padding: 16px 40px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 1rem; transition: all 0.3s ease; cursor: pointer; }
-.btn-primary { background: var(--accent-blue); color: var(--bg-deep); box-shadow: 0 8px 20px rgba(77,166,255,0.3); }
-.btn-primary:hover { background: #fff; transform: translateY(-3px); box-shadow: 0 10px 25px rgba(255,255,255,0.2); }
+  const panel = document.createElement('aside');
+  panel.className = 'fv-panel';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', '내 목록');
+  panel.innerHTML =
+    '<div class="fv-head"><h2>내 목록</h2>' +
+    '<button type="button" class="fv-close" aria-label="닫기">&times;</button></div>' +
+    '<div class="fv-tabs" role="tablist">' +
+    '<button type="button" class="fv-tab" role="tab" data-tab="fav">즐겨찾기</button>' +
+    '<button type="button" class="fv-tab" role="tab" data-tab="seen">시청 기록</button></div>' +
+    '<div class="fv-body"></div>';
 
-/* 공통 섹션 스타일링 */
-.section { padding: 120px 0; }
-.section-dark { background: linear-gradient(180deg, #080d16 0%, var(--bg-deep) 100%); border-top: 1px solid var(--border-light); border-bottom: 1px solid var(--border-light); }
-.section-header { margin-bottom: 60px; }
-.section-label { display: block; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.15em; color: var(--accent-cyan); margin-bottom: 8px; opacity: 0.7; }
-.section-header h2 { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.02em; }
-.text-center { text-align: center; }
+  const body = panel.querySelector('.fv-body');
+  const countEl = fab.querySelector('.fv-count');
 
-/* 작품 소개 리뉴얼 */
-.about-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 60px; align-items: center; }
-.about-img-box { aspect-ratio: 16/10; background: var(--bg-card); border-radius: 16px; border: 1px solid var(--border-light); display: flex; align-items: center; justify-content: center; font-size: 4rem; overflow: hidden; }
-.placeholder-img { opacity: 0.5; }
-.about-text .lead { font-size: 1.2rem; color: var(--text-main); margin-bottom: 30px; }
-.about-icons { display: flex; gap: 24px; }
-.icon-item { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.9rem; color: var(--accent-cyan); }
+  function openPanel() {
+    panel.classList.add('open');
+    fab.setAttribute('aria-expanded', 'true');
+    panel.querySelector('.fv-close').focus();
+  }
+  function closePanel() {
+    panel.classList.remove('open');
+    fab.setAttribute('aria-expanded', 'false');
+    fab.focus();
+  }
 
-/* 필터 버튼 리뉴얼 */
-.filter-bar { display: flex; justify-content: center; gap: 12px; margin-bottom: 40px; flex-wrap: wrap; }
-.filter-btn { background: transparent; color: var(--text-sub); border: 1px solid var(--border-light); padding: 10px 24px; border-radius: 999px; cursor: pointer; font-size: 0.9rem; transition: all 0.3s ease; font-family: var(--font-main); }
-.filter-btn:hover, .filter-btn.active { background: var(--accent-blue); color: #02050a; border-color: var(--accent-blue); box-shadow: 0 4px 10px rgba(77,166,255,0.2); }
+  fab.addEventListener('click', openPanel);
+  panel.querySelector('.fv-close').addEventListener('click', closePanel);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && panel.classList.contains('open')) closePanel();
+  });
+  panel.querySelectorAll('.fv-tab').forEach((t) =>
+    t.addEventListener('click', () => { activeTab = t.dataset.tab; renderPanel(); })
+  );
 
-/* 카드 그리드 리뉴얼 (글래스모피즘) */
-.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; }
+  function labelOf(key) {
+    const r = registry.get(key);
+    if (r) return r;
+    const [gridId, ...rest] = key.split(':');
+    const cfg = GRIDS.find((g) => g.id === gridId);
+    return { gridId, label: cfg ? cfg.label : '', title: rest.join(':'), el: null };
+  }
 
-.card { background: var(--bg-card); backdrop-filter: blur(10px); border: 1px solid var(--border-light); border-radius: 16px; padding: 32px; transition: all 0.4s ease; display: flex; flex-direction: column; }
-.card:hover { transform: translateY(-10px); border-color: var(--accent-cyan); box-shadow: 0 20px 30px rgba(0,0,0,0.4); background: rgba(30, 42, 75, 0.7); }
+  function goTo(key) {
+    const r = labelOf(key);
+    const target = r.el && document.body.contains(r.el) ? r.el : document.getElementById(r.gridId);
+    if (!target) return;
+    closePanel();
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+  }
 
-.card-img-placeholder { width: 100%; height: 160px; background: rgba(0,0,0,0.2); border-radius: 10px; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; font-size: 2rem; border: 1px solid var(--border-light); }
+  function progressHTML() {
+    return GRIDS.filter((g) => g.canSee).map((g) => {
+      let total = 0;
+      registry.forEach((v) => { if (v.gridId === g.id) total++; });
+      const done = state.seen.filter((k) => k.startsWith(g.id + ':')).length;
+      const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 0;
+      return '<div class="fv-progress"><p><span>' + g.label + '</span><span>' +
+        done + ' / ' + total + '</span></p><div class="fv-bar"><span style="width:' + pct + '%"></span></div></div>';
+    }).join('');
+  }
 
-.card-tag { display: inline-block; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; color: var(--accent-cyan); background: rgba(88, 209, 245, 0.1); padding: 4px 12px; border-radius: 4px; margin-bottom: 16px; }
-.card-tag.crimson { color: #ff668c; background: rgba(255, 51, 102, 0.1); }
+  function renderPanel() {
+    countEl.textContent = state.fav.length;
+    panel.querySelectorAll('.fv-tab').forEach((t) =>
+      t.setAttribute('aria-selected', t.dataset.tab === activeTab)
+    );
 
-.card h3 { font-size: 1.4rem; margin-bottom: 12px; line-height: 1.3; }
-.card p { font-size: 0.95rem; color: var(--text-sub); margin-bottom: auto; /* 푸터를 아래로 밀기 */ }
-.card-footer { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-blue); border-top: 1px solid var(--border-light); padding-top: 20px; margin-top: 24px; }
+    const keys = state[activeTab];
+    body.innerHTML = activeTab === 'seen' ? progressHTML() : '';
 
-/* 극장판 카드 그리드 (세로형) */
-.card-grid-movie { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 30px; }
-.card-grid-movie .card-img-placeholder { height: 350px; /* 포스터 비율 */ }
+    if (!keys.length) {
+      const p = document.createElement('p');
+      p.className = 'fv-empty';
+      p.textContent = activeTab === 'fav'
+        ? '카드의 ★ 버튼을 눌러 마음에 드는 에피소드, 극장판, 인물을 저장해 보세요.'
+        : '카드의 ✓ 버튼을 눌러 본 에피소드와 극장판을 기록해 보세요.';
+      body.appendChild(p);
+      return;
+    }
 
-/* 등장인물 카드 리뉴얼 */
-.char-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
-.char-card { background: var(--bg-card); backdrop-filter: blur(10px); border: 1px solid var(--border-light); border-radius: 16px; padding: 24px; cursor: pointer; transition: all 0.3s ease; text-align: center; display: flex; flex-direction: column; align-items: center; }
-.char-card:hover { transform: translateY(-5px); border-color: var(--accent-blue); background: rgba(30, 42, 75, 0.7); }
-.char-img-placeholder { width: 100px; height: 100px; border-radius: 50%; background: rgba(0,0,0,0.3); margin-bottom: 20px; border: 2px solid var(--border-light); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; }
-.char-role { font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-cyan); margin-bottom: 4px; }
-.char-card h3 { font-size: 1.2rem; margin-bottom: 8px; }
-.char-more { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-blue); opacity: 0.7; margin-top: auto; }
+    const ul = document.createElement('ul');
+    ul.className = 'fv-list';
+    keys.forEach((key) => {
+      const r = labelOf(key);
+      const li = document.createElement('li');
+      li.className = 'fv-item';
 
-/* 모달 리뉴얼 (글래스모피즘) */
-.modal { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; padding: 24px; opacity: 0; transition: opacity 0.4s ease; }
-.modal.open { display: flex; opacity: 1; }
-.modal-backdrop { position: absolute; inset: 0; background: rgba(2, 5, 10, 0.85); backdrop-filter: blur(5px); }
-.modal-dialog { position: relative; z-index: 2; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(20px); border: 1px solid var(--accent-cyan); border-radius: 16px; max-width: 700px; width: 100%; padding: 40px; box-shadow: 0 30px 60px rgba(0,0,0,0.6); }
-.modal-close { position: absolute; top: 20px; right: 20px; background: none; border: none; color: var(--text-sub); font-size: 2rem; cursor: pointer; transition: color 0.3s; }
-.modal-close:hover { color: #fff; }
-.modal-content-flex { display: flex; gap: 32px; align-items: flex-start; }
-.modal-char-img { width: 120px; height: 120px; border-radius: 12px; object-fit: cover; border: 2px solid var(--accent-cyan); flex-shrink: 0; }
-.modal-badge { display: inline-block; background: rgba(77, 166, 255, 0.15); color: var(--accent-blue); font-family: var(--font-mono); font-size: 0.75rem; padding: 4px 10px; border-radius: 4px; margin-bottom: 8px; }
-.modal-dialog h3 { font-size: 1.8rem; margin-bottom: 4px; }
-.modal-en { font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-sub); margin-bottom: 16px; }
-.modal-divider { height: 1px; background: var(--border-light); margin: 20px 0; }
-.modal-desc { font-size: 1rem; color: #e2e8f0; margin-bottom: 20px; }
-.modal-quote { font-size: 0.95rem; color: var(--accent-cyan); border-left: 2px solid var(--accent-cyan); padding-left: 16px; }
+      const tag = document.createElement('span');
+      tag.className = 'fv-item-tag';
+      tag.textContent = r.label;
 
-/* 푸터 리뉴얼 */
-.footer { text-align: center; padding: 60px 0; border-top: 1px solid var(--border-light); color: var(--text-sub); font-size: 0.9rem; font-family: var(--font-mono); background: #080d16; }
+      const go = document.createElement('button');
+      go.type = 'button';
+      go.className = 'fv-item-title';
+      go.textContent = r.title;
+      go.addEventListener('click', () => goTo(key));
 
-/* 반응형 디자인 */
-@media (max-width: 992px) {
-  .hero-title { font-size: 2.5rem; }
-  .about-grid { grid-template-columns: 1fr; gap: 40px; }
-}
-@media (max-width: 768px) {
-  .nav-links { gap: 16px; }
-  .hero { min-height: 70vh; }
-  .hero-title { font-size: 2rem; }
-  .section { padding: 80px 0; }
-  .section-header h2 { font-size: 2rem; }
-  .modal-content-flex { flex-direction: column; align-items: center; text-align: center; }
-  .modal-dialog { padding: 30px; }
-}
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'fv-remove';
+      rm.setAttribute('aria-label', r.title + ' 목록에서 삭제');
+      rm.innerHTML = '&times;';
+      rm.addEventListener('click', () => toggle(activeTab, key));
+
+      li.append(tag, go, rm);
+      ul.appendChild(li);
+    });
+    body.appendChild(ul);
+  }
+
+  /* ---------- 시작 ---------- */
+  function init() {
+    document.body.append(fab, panel);
+    GRIDS.forEach((cfg) => {
+      decorate(cfg);
+      const grid = document.getElementById(cfg.id);
+      // 필터 등으로 카드가 다시 그려질 때마다 버튼을 다시 붙입니다.
+      if (grid) new MutationObserver(() => decorate(cfg)).observe(grid, { childList: true });
+    });
+    refresh();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
